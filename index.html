@@ -1,0 +1,2249 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraseLab English | Generador Interactivo de Inglés</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3fa;
+      --text: #182232;
+      --text-muted: #5a687d;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --border: #d8e1ee;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: rgba(96, 165, 250, 0.16);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --border: #26334d;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mini Botón Esquina Superior */
+    .corner-widget {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .mini-trigger {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .mini-trigger:hover {
+      transform: scale(1.04);
+      background: var(--primary-hover);
+    }
+
+    .mini-drawer {
+      margin-top: 8px;
+      width: 270px;
+      max-width: calc(100vw - 24px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .mini-drawer.open {
+      display: flex;
+    }
+
+    .mini-drawer-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+
+    .mini-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mini-btn.danger:hover {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Contenedor Principal */
+    .container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 60px 16px 32px;
+      flex: 1;
+    }
+
+    /* Pantalla Principal / Encabezado */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .app-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 680px;
+      margin: 0 auto 16px;
+    }
+
+    /* Barra de Nivel y Estadísticas Rápidas */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-pill .val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Desplegables de la Pantalla Principal */
+    .accordions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .acc-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .acc-header:hover {
+      background: var(--surface-2);
+    }
+
+    .acc-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+      padding-top: 14px;
+    }
+
+    .acc-body.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Logros Grid */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .ach-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      opacity: 0.55;
+      transition: all 0.2s ease;
+    }
+
+    .ach-item.unlocked {
+      opacity: 1;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .ach-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .ach-info h4 {
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .ach-info p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Fases Descubiertas Matrix */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .phase-chip {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .phase-chip.discovered {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Historial de Frases Creadas */
+    .history-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .history-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-item .en {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .history-item .es {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Constructor Paso a Paso */
+    .builder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .step-block {
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .step-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .step-num {
+      background: var(--primary);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .choice-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .toggle-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Buscador y Filtros de Verbos */
+    .verb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .verb-search {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .verbs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .verb-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .verb-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--primary-soft);
+    }
+
+    .verb-card.selected {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .verb-en {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .verb-tag {
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .verb-es {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Resultado Generado */
+    .result-box {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .meta-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .sentence-en {
+      font-size: clamp(1.35rem, 3.5vw, 1.95rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .sentence-phonetic {
+      font-size: 0.95rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sentence-es {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+
+    .audio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .btn-speak {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-slow {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-alt {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Desglose Gramatical y Tips */
+    .grammar-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .grammar-col h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .grammar-col p, .grammar-col li {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .grammar-col ul {
+      padding-left: 16px;
+    }
+
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Notificación Toast de Logro */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px 12px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: auto;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: opacity 0.2s ease;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding-top: 56px;
+      }
+      .choice-btn {
+        flex: 1 1 calc(50% - 8px);
+        justify-content: center;
+      }
+      .verbs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mini-Botón Flotante en Esquina Superior Derecha -->
+  <div class="corner-widget">
+    <button class="mini-trigger" id="miniMenuBtn" aria-label="Menú rápido">
+      <span>☰</span> <span>Menú</span>
+    </button>
+    <div class="mini-drawer" id="miniDrawer">
+      <div class="mini-drawer-title">Control Rápido</div>
+      <button class="mini-btn" id="themeToggleBtn">
+        <span>🌓 Modo Nocturno / Claro</span>
+        <span id="themeStatus">Claro</span>
+      </button>
+      <button class="mini-btn" id="soundToggleBtn">
+        <span>🔔 Efectos de Sonido</span>
+        <span id="soundStatus">ON</span>
+      </button>
+      <button class="mini-btn" id="voiceRateBtn">
+        <span>🗣️ Velocidad de Voz</span>
+        <span id="voiceRateStatus">Normal</span>
+      </button>
+      <div class="mini-drawer-title">Paneles de Aprendizaje</div>
+      <button class="mini-btn" onclick="openSection('accAchievements')">
+        <span>🏆 Ver Logros</span>
+        <span id="miniAchCount">0/12</span>
+      </button>
+      <button class="mini-btn" onclick="openSection('accProgress')">
+        <span>🧭 Avances y Fases</span>
+        <span id="miniPhaseCount">0/18</span>
+      </button>
+      <button class="mini-btn" onclick="openSection('accHowItWorks')">
+        <span>📘 Cómo Funciona y Tips</span>
+        <span>→</span>
+      </button>
+      <button class="mini-btn danger" id="resetProgressBtn">
+        <span>🗑️ Reiniciar Avances</span>
+        <span>↺</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Pantalla Principal: Nombre de la Aplicación y Resumen -->
+    <section class="hero">
+      <span class="app-badge">LABORATORIO INTERACTIVO DE INGLÉS • TODOS LOS NIVELES</span>
+      <h1>⚡ FraseLab English</h1>
+      <p>Construye miles de frases reales en segundos. Elige la estructura, el tiempo verbal y haz clic en cualquier verbo para escuchar y dominar su pronunciación.</p>
+
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="val" id="statLevel">Nivel 1: Explorador</span>
+          <span class="lbl">Rango Actual (<span id="statXP">0</span> XP)</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="statSentences">0</span>
+          <span class="lbl">Frases Creadas</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="statPhases">0 / 18</span>
+          <span class="lbl">Fases Descubiertas</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="statVerbs">0 / 48</span>
+          <span class="lbl">Verbos Dominados</span>
+        </div>
+      </div>
+
+      <div class="xp-track" title="Progreso hacia el siguiente nivel">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+    </section>
+
+    <!-- Desplegables de Pantalla Principal: Logros, Cómo Funciona y Avances -->
+    <section class="accordions">
+      <!-- Desplegable 1: Logros -->
+      <div class="acc-card" id="accAchievements">
+        <button class="acc-header" onclick="toggleAccordion('bodyAchievements', this)">
+          <span>🏆 Logros Desbloqueables (<span id="achHeaderCount">0/12</span>)</span>
+          <span>▼</span>
+        </button>
+        <div class="acc-body" id="bodyAchievements">
+          <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Desplegable 2: Cómo Funciona -->
+      <div class="acc-card" id="accHowItWorks">
+        <button class="acc-header" onclick="toggleAccordion('bodyHowItWorks', this)">
+          <span>📘 Cómo Funciona la Aplicación & Guía de Contracciones</span>
+          <span>▼</span>
+        </button>
+        <div class="acc-body" id="bodyHowItWorks">
+          <div class="grammar-panel">
+            <div class="grammar-col">
+              <h4>🚀 Pasos para Aprender</h4>
+              <ul>
+                <li><strong>Paso 1:</strong> Decide si quieres formar una <em>Afirmación</em> o una <em>Pregunta</em> (puedes activar forma <em>Negativa</em> o <em>Contracciones</em>).</li>
+                <li><strong>Paso 2:</strong> Elige el tiempo: <em>Pasado, Presente o Futuro</em>, y ajusta el nivel (<em>Simple, Continuo, Perfecto o Modales</em>).</li>
+                <li><strong>Paso 3:</strong> Selecciona el pronombre (<em>I, You, He, She, It, We, They</em>).</li>
+                <li><strong>Paso 4:</strong> Haz clic en cualquier <strong>verbo</strong>. Se generará la frase completa, su pronunciación escrita y audio automático.</li>
+              </ul>
+            </div>
+            <div class="grammar-col">
+              <h4>⚡ Mapa Rápido de Contracciones</h4>
+              <ul>
+                <li><strong>Ser/Estar (Presente):</strong> I'm, You're, He's, She's, It's, We're, They're.</li>
+                <li><strong>Auxiliar Do/Does/Did:</strong> don't, doesn't, didn't.</li>
+                <li><strong>Futuro (Will):</strong> I'll, You'll, She'll, We'll / Negativo: <strong>won't</strong>.</li>
+                <li><strong>Perfecto (Have/Has/Had):</strong> I've, She's, We've, I'd, haven't, hasn't, hadn't.</li>
+                <li><strong>Modales:</strong> can't, couldn't, shouldn't, wouldn't.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desplegable 3: Avances, Fases Descubiertas y Frases Creadas -->
+      <div class="acc-card" id="accProgress">
+        <button class="acc-header" onclick="toggleAccordion('bodyProgress', this)">
+          <span>🧭 Avances, Fases Descubiertas e Historial de Frases</span>
+          <span>▼</span>
+        </button>
+        <div class="acc-body" id="bodyProgress">
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
+            Cada combinación de <strong>Modo + Tiempo</strong> desbloquea una fase de dominio gramatical. ¡Descúbrelas todas!
+          </p>
+          <div class="phases-grid" id="phasesGrid"></div>
+          <h4 style="font-size:0.9rem; margin-top:12px;">📝 Últimas Frases Creadas (Guardadas en este dispositivo)</h4>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Generador Interactivo de Frases -->
+    <section class="builder-card">
+      <!-- Paso 1: Afirmación o Pregunta -->
+      <div class="step-block">
+        <div class="step-label">
+          <span class="step-num">1</span>
+          <span>¿Tu frase será Afirmación o Pregunta?</span>
+        </div>
+        <div class="btn-group" id="typeGroup">
+          <button class="choice-btn active" data-type="affirmative">✅ Afirmación</button>
+          <button class="choice-btn" data-type="question">❓ Pregunta</button>
+        </div>
+        <div class="sub-controls">
+          <button class="toggle-chip" id="negToggle" title="Convertir en oración negativa">🚫 Forma Negativa: OFF</button>
+          <button class="toggle-chip active" id="contractionToggle" title="Usar contracciones naturales del inglés">⚡ Contracciones: ON</button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Pasado, Presente o Futuro -->
+      <div class="step-block">
+        <div class="step-label">
+          <span class="step-num">2</span>
+          <span>Elige el Tiempo Verbal y Nivel de Complejidad</span>
+        </div>
+        <div class="btn-group" id="tenseGroup">
+          <button class="choice-btn" data-tense="past">⏪ Pasado</button>
+          <button class="choice-btn active" data-tense="present">⏺️ Presente</button>
+          <button class="choice-btn" data-tense="future">⏩ Futuro</button>
+        </div>
+        <div class="sub-controls" id="aspectGroup">
+          <button class="toggle-chip active" data-aspect="simple">🟢 Nivel 1: Simple</button>
+          <button class="toggle-chip" data-aspect="continuous">🔵 Nivel 2: Continuo (-ing)</button>
+          <button class="toggle-chip" data-aspect="perfect">🟣 Nivel 3: Perfecto (Participio)</button>
+          <button class="toggle-chip" data-aspect="modal">🟠 Nivel 4: Modales (Can/Could/Would)</button>
+        </div>
+      </div>
+
+      <!-- Paso 3: Pronombre / Sujeto -->
+      <div class="step-block">
+        <div class="step-label">
+          <span class="step-num">3</span>
+          <span>Selecciona el Sujeto (Pronombre)</span>
+        </div>
+        <div class="btn-group" id="subjectGroup">
+          <button class="choice-btn active" data-sub="I">I (Yo)</button>
+          <button class="choice-btn" data-sub="You">You (Tú/Ustedes)</button>
+          <button class="choice-btn" data-sub="He">He (Él)</button>
+          <button class="choice-btn" data-sub="She">She (Ella)</button>
+          <button class="choice-btn" data-sub="It">It (Eso/Clima/Cosa)</button>
+          <button class="choice-btn" data-sub="We">We (Nosotros)</button>
+          <button class="choice-btn" data-sub="They">They (Ellos)</button>
+        </div>
+      </div>
+
+      <!-- Paso 4: Todos los Verbos -->
+      <div class="step-block">
+        <div class="step-label">
+          <span class="step-num">4</span>
+          <span>Haz clic en un Verbo para Generar y Escuchar la Frase</span>
+        </div>
+        <div class="verb-toolbar">
+          <input type="text" id="verbSearch" class="verb-search" placeholder="🔍 Buscar verbo en inglés o español (ej. eat, viajar, aprender)..." />
+          <div class="btn-group" id="verbFilterGroup">
+            <button class="toggle-chip active" data-vfilter="all">Todos (48)</button>
+            <button class="toggle-chip" data-vfilter="regular">Regulares</button>
+            <button class="toggle-chip" data-vfilter="irregular">Irregulares</button>
+            <button class="toggle-chip" data-vfilter="daily">Vida Diaria</button>
+            <button class="toggle-chip" data-vfilter="work">Estudio y Trabajo</button>
+          </div>
+        </div>
+        <div class="verbs-grid" id="verbsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Resultado Generado Dinámicamente -->
+    <section class="result-box" id="resultBox">
+      <div class="result-meta" id="resultMeta"></div>
+      <div class="sentence-en" id="sentenceEn">I learn English every day.</div>
+      <div class="sentence-phonetic" id="sentencePhonetic">🗣️ Pronunciación aprox.: /Ai lérn ínglish évri dei/</div>
+      <div class="sentence-es" id="sentenceEs">"Yo aprendo inglés todos los días."</div>
+
+      <div class="audio-actions">
+        <button class="action-btn btn-speak" id="speakNormalBtn">🔊 Escuchar Pronunciación</button>
+        <button class="action-btn btn-slow" id="speakSlowBtn">🐢 Escuchar Lento</button>
+        <button class="action-btn btn-alt" id="newVariationBtn">🎲 Otra Frase con este Verbo</button>
+      </div>
+
+      <div class="grammar-panel">
+        <div class="grammar-col">
+          <h4>🧩 Estructura y Fórmula</h4>
+          <div class="formula-box" id="formulaBox">Sujeto + Verbo Base + Complemento</div>
+          <p id="grammarExplanation">En presente simple afirmativo con "I", el verbo se mantiene en su forma base sin cambios.</p>
+        </div>
+        <div class="grammar-col">
+          <h4>💡 Tip de Pronunciación y Uso</h4>
+          <p id="pronunciationTip">Une las palabras al hablar: "learn English" suena conectado como "lér-nínglish".</p>
+          <p id="verbConjugationInfo" style="margin-top:6px; font-weight:600; color:var(--accent);"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast de Logros -->
+  <div class="toast" id="toast">🏆 ¡Logro desbloqueado!</div>
+
+  <!-- Pie de Página Obligatorio -->
+  <footer>
+    <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">
+      → © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←
+    </a>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. BASE DE DATOS EXTENSA DE VERBOS (48 Verbos con Conjugaciones y Contextos)
+       ========================================================================== */
+    const VERBS = [
+      { base: "be", third: "is", past: "was", pastPlural: "were", part: "been", ing: "being", es: "ser / estar", type: "irregular", cat: "daily",
+        phon: "bi", tip: "Es el verbo más importante del inglés. Se contrae constantemente: I'm, you're, he's, we're, they're.",
+        comps: [
+          { en: "ready for the new challenge", es: "listo para el nuevo reto", itEn: "a great idea", itEs: "una gran idea" },
+          { en: "at the library right now", es: "en la biblioteca ahora mismo", itEn: "very important today", itEs: "muy importante hoy" },
+          { en: "happy with the results", es: "feliz con los resultados", itEn: "sunny outside", itEs: "soleado afuera" }
+        ]
+      },
+      { base: "have", third: "has", past: "had", part: "had", ing: "having", es: "tener", type: "irregular", cat: "daily",
+        phon: "jav", tip: "Con He/She/It cambia a 'has'. En pasado y participio siempre es 'had'.",
+        comps: [
+          { en: "a lot of energy today", es: "mucha energía hoy" },
+          { en: "an important meeting", es: "una reunión importante" },
+          { en: "enough time to practice", es: "suficiente tiempo para practicar" }
+        ]
+      },
+      { base: "do", third: "does", past: "did", part: "done", ing: "doing", es: "hacer", type: "irregular", cat: "daily",
+        phon: "du", tip: "'Does' se pronuncia /dʌz/ (como 'daz'). Además de verbo principal, sirve como auxiliar.",
+        comps: [
+          { en: "the homework carefully", es: "la tarea cuidadosamente" },
+          { en: "exercise every morning", es: "ejercicio cada mañana" },
+          { en: "a fantastic job", es: "un trabajo fantástico" }
+        ]
+      },
+      { base: "learn", third: "learns", past: "learned", part: "learned", ing: "learning", es: "aprender", type: "regular", cat: "work",
+        phon: "lern", tip: "La 'ea' suena como una 'e' larga y cerrada (/lɜːrn/).",
+        comps: [
+          { en: "English with interactive tools", es: "inglés con herramientas interactivas" },
+          { en: "new vocabulary every day", es: "vocabulario nuevo todos los días" },
+          { en: "how to pronounce clearly", es: "cómo pronunciar con claridad" }
+        ]
+      },
+      { base: "speak", third: "speaks", past: "spoke", part: "spoken", ing: "speaking", es: "hablar", type: "irregular", cat: "daily",
+        phon: "spik", tip: "Evita añadir una 'e' antes de la 's': empieza directo con el sonido de serpiente /spik/.",
+        comps: [
+          { en: "English with confidence", es: "inglés con confianza" },
+          { en: "two languages fluently", es: "dos idiomas con fluidez" },
+          { en: "with the international team", es: "con el equipo internacional" }
+        ]
+      },
+      { base: "go", third: "goes", past: "went", part: "gone", ing: "going", es: "ir", type: "irregular", cat: "daily",
+        phon: "gou", tip: "Su pasado es completamente irregular: 'went'. En presente con He/She/It es 'goes' (/gouz/).",
+        comps: [
+          { en: "to the market on Sundays", es: "al mercado los domingos" },
+          { en: "to the museum with friends", es: "al museo con amigos" },
+          { en: "home early after class", es: "a casa temprano después de clase" }
+        ]
+      },
+      { base: "eat", third: "eats", past: "ate", part: "eaten", ing: "eating", es: "comer", type: "irregular", cat: "daily",
+        phon: "it", tip: "El pasado 'ate' se pronuncia /eit/ (igual que el número 'eight').",
+        comps: [
+          { en: "healthy food every day", es: "comida saludable todos los días" },
+          { en: "delicious tacos for dinner", es: "deliciosos tacos para la cena" },
+          { en: "fresh fruit in the morning", es: "fruta fresca por la mañana" }
+        ]
+      },
+      { base: "drink", third: "drinks", past: "drank", part: "drunk", ing: "drinking", es: "beber / tomar", type: "irregular", cat: "daily",
+        phon: "drink", tip: "Fíjate en el cambio de vocal: drink (i) -> drank (a) -> drunk (u).",
+        comps: [
+          { en: "plenty of water daily", es: "bastante agua diariamente" },
+          { en: "hot coffee in the morning", es: "café caliente por la mañana" },
+          { en: "green tea after lunch", es: "té verde después del almuerzo" }
+        ]
+      },
+      { base: "work", third: "works", past: "worked", part: "worked", ing: "working", es: "trabajar", type: "regular", cat: "work",
+        phon: "uerk", tip: "'Worked' termina con sonido de 't' seca: /uérkt/, nunca se pronuncia la 'e'.",
+        comps: [
+          { en: "on creative web projects", es: "en proyectos web creativos" },
+          { en: "from home on Fridays", es: "desde casa los viernes" },
+          { en: "hard to achieve the goals", es: "duro para lograr las metas" }
+        ]
+      },
+      { base: "study", third: "studies", past: "studied", part: "studied", ing: "studying", es: "estudiar", type: "regular", cat: "work",
+        phon: "stádi", tip: "Como termina en consonante + 'y', la 'y' cambia a 'i' en 'studies' y 'studied'.",
+        comps: [
+          { en: "programming at the university", es: "programación en la universidad" },
+          { en: "grammar structures tonight", es: "estructuras gramaticales esta noche" },
+          { en: "for the final certification", es: "para la certificación final" }
+        ]
+      },
+      { base: "write", third: "writes", past: "wrote", part: "written", ing: "writing", es: "escribir", type: "irregular", cat: "work",
+        phon: "rait", tip: "La 'w' inicial es muda. 'Written' lleva doble 't' y sonido corto de 'i'.",
+        comps: [
+          { en: "a fascinating sci-fi story", es: "una fascinante historia de ciencia ficción" },
+          { en: "clean code in JavaScript", es: "código limpio en JavaScript" },
+          { en: "notes in a personal notebook", es: "notas en una libreta personal" }
+        ]
+      },
+      { base: "read", third: "reads", past: "read", part: "read", ing: "reading", es: "leer", type: "irregular", cat: "work",
+        phon: "rid", tip: "¡Cuidado! En pasado y participio se escribe igual ('read'), pero se pronuncia /red/ (como el color rojo).",
+        comps: [
+          { en: "an interesting science book", es: "un libro interesante de ciencia" },
+          { en: "articles in English daily", es: "artículos en inglés diariamente" },
+          { en: "the instructions carefully", es: "las instrucciones cuidadosamente" }
+        ]
+      },
+      { base: "make", third: "makes", past: "made", part: "made", ing: "making", es: "hacer / fabricar", type: "irregular", cat: "work",
+        phon: "meik", tip: "Se usa 'make' cuando creas o construyes algo nuevo (make a cake, make progress).",
+        comps: [
+          { en: "great progress every week", es: "gran progreso cada semana" },
+          { en: "a delicious homemade breakfast", es: "un delicioso desayuno casero" },
+          { en: "interactive educational games", es: "juegos educativos interactivos" }
+        ]
+      },
+      { base: "travel", third: "travels", past: "traveled", part: "traveled", ing: "traveling", es: "viajar", type: "regular", cat: "daily",
+        phon: "trável", tip: "La 'v' inglesa se pronuncia rozando el labio inferior con los dientes superiores.",
+        comps: [
+          { en: "to new cities by bus", es: "a nuevas ciudades en autobús" },
+          { en: "around Mexico in summer", es: "por México en verano" },
+          { en: "with a light backpack", es: "con una mochila ligera" }
+        ]
+      },
+      { base: "buy", third: "buys", past: "bought", part: "bought", ing: "buying", es: "comprar", type: "irregular", cat: "daily",
+        phon: "bai", tip: "'Bought' se pronuncia /bot/, la 'gh' es completamente muda.",
+        comps: [
+          { en: "fresh vegetables at the market", es: "verduras frescas en el mercado" },
+          { en: "tickets for the theater show", es: "boletos para la obra de teatro" },
+          { en: "a new notebook for class", es: "un cuaderno nuevo para clase" }
+        ]
+      },
+      { base: "see", third: "sees", past: "saw", part: "seen", ing: "seeing", es: "ver", type: "irregular", cat: "daily",
+        phon: "si", tip: "El pasado 'saw' se pronuncia /so/ con vocal abierta.",
+        comps: [
+          { en: "beautiful birds in the park", es: "hermosas aves en el parque" },
+          { en: "the sunrise from the window", es: "el amanecer desde la ventana" },
+          { en: "friends at the cultural center", es: "amigos en el centro cultural" }
+        ]
+      },
+      { base: "watch", third: "watches", past: "watched", part: "watched", ing: "watching", es: "mirar / observar", type: "regular", cat: "daily",
+        phon: "uoch", tip: "'Watched' termina en sonido /t/: /uócht/.",
+        comps: [
+          { en: "movies in English with subtitles", es: "películas en inglés con subtítulos" },
+          { en: "tutorials to improve skills", es: "tutoriales para mejorar habilidades" },
+          { en: "the stars at night", es: "las estrellas por la noche" }
+        ]
+      },
+      { base: "listen", third: "listens", past: "listened", part: "listened", ing: "listening", es: "escuchar", type: "regular", cat: "daily",
+        phon: "lísen", tip: "La 't' en 'listen' es muda. Siempre va seguido de 'to' cuando mencionas qué escuchas.",
+        comps: [
+          { en: "to English podcasts daily", es: "podcasts en inglés diariamente" },
+          { en: "to music while working", es: "música mientras trabaja" },
+          { en: "to the pronunciation carefully", es: "la pronunciación con atención" }
+        ]
+      },
+      { base: "play", third: "plays", past: "played", part: "played", ing: "playing", es: "jugar / tocar", type: "regular", cat: "daily",
+        phon: "plei", tip: "Como termina en vocal + 'y', solo se agrega '-s' o '-ed' sin cambiar la 'y'.",
+        comps: [
+          { en: "retro video games on weekends", es: "videojuegos retro los fines de semana" },
+          { en: "the guitar in the afternoon", es: "la guitarra por la tarde" },
+          { en: "word games to learn faster", es: "juegos de palabras para aprender más rápido" }
+        ]
+      },
+      { base: "understand", third: "understands", past: "understood", part: "understood", ing: "understanding", es: "entender", type: "irregular", cat: "work",
+        phon: "anderstánd", tip: "Sigue el mismo patrón que 'stand -> stood'.",
+        comps: [
+          { en: "English grammar much better", es: "la gramática inglesa mucho mejor" },
+          { en: "the main idea of the text", es: "la idea principal del texto" },
+          { en: "native speakers step by step", es: "a los hablantes nativos paso a paso" }
+        ]
+      },
+      { base: "think", third: "thinks", past: "thought", part: "thought", ing: "thinking", es: "pensar", type: "irregular", cat: "work",
+        phon: "zink", tip: "La 'th' se pronuncia colocando la punta de la lengua suavemente entre los dientes.",
+        comps: [
+          { en: "directly in English now", es: "directamente en inglés ahora" },
+          { en: "about creative solutions", es: "en soluciones creativas" },
+          { en: "that practice makes perfect", es: "que la práctica hace al maestro" }
+        ]
+      },
+      { base: "know", third: "knows", past: "knew", part: "known", ing: "knowing", es: "saber / conocer", type: "irregular", cat: "work",
+        phon: "nou", tip: "La 'k' inicial es muda: 'know' suena exactamente igual que 'no' (/nou/).",
+        comps: [
+          { en: "many useful expressions", es: "muchas expresiones útiles" },
+          { en: "how to solve this problem", es: "cómo resolver este problema" },
+          { en: "the right answer", es: "la respuesta correcta" }
+        ]
+      },
+      { base: "come", third: "comes", past: "came", part: "come", ing: "coming", es: "venir", type: "irregular", cat: "daily",
+        phon: "kam", tip: "El participio vuelve a ser igual que la forma base: come - came - come.",
+        comps: [
+          { en: "to the community workshop", es: "al taller comunitario" },
+          { en: "back home before sunset", es: "de vuelta a casa antes del atardecer" },
+          { en: "with great ideas to share", es: "con grandes ideas para compartir" }
+        ]
+      },
+      { base: "take", third: "takes", past: "took", part: "taken", ing: "taking", es: "tomar / llevar", type: "irregular", cat: "daily",
+        phon: "teik", tip: "'Took' tiene sonido corto de 'u' (/tuk/).",
+        comps: [
+          { en: "an online English course", es: "un curso de inglés en línea" },
+          { en: "notes during the lecture", es: "apuntes durante la clase" },
+          { en: "a short break to relax", es: "un breve descanso para relajarse" }
+        ]
+      },
+      { base: "give", third: "gives", past: "gave", part: "given", ing: "giving", es: "dar", type: "irregular", cat: "daily",
+        phon: "guiv", tip: "La 'i' es breve y relajada, no tan tensa como en español.",
+        comps: [
+          { en: "clear examples in class", es: "ejemplos claros en clase" },
+          { en: "good advice to friends", es: "buenos consejos a los amigos" },
+          { en: "a presentation in English", es: "una presentación en inglés" }
+        ]
+      },
+      { base: "find", third: "finds", past: "found", part: "found", ing: "finding", es: "encontrar", type: "irregular", cat: "work",
+        phon: "faind", tip: "'Found' suena /faund/.",
+        comps: [
+          { en: "useful resources online", es: "recursos útiles en línea" },
+          { en: "the solution very quickly", es: "la solución muy rápido" },
+          { en: "new ways to practice", es: "nuevas formas de practicar" }
+        ]
+      },
+      { base: "build", third: "builds", past: "built", part: "built", ing: "building", es: "construir", type: "irregular", cat: "work",
+        phon: "bild", tip: "La 'u' es muda: suena /bild/ y en pasado /bilt/.",
+        comps: [
+          { en: "amazing web applications", es: "aplicaciones web increíbles" },
+          { en: "strong daily habits", es: "hábitos diarios sólidos" },
+          { en: "sentences without fear", es: "oraciones sin miedo" }
+        ]
+      },
+      { base: "create", third: "creates", past: "created", part: "created", ing: "creating", es: "crear", type: "regular", cat: "work",
+        phon: "cri-éit", tip: "En pasado ('created'), como termina en sonido 't', la '-ed' sí se pronuncia como sílaba extra: /cri-éi-tid/.",
+        comps: [
+          { en: "original stories and comics", es: "historias y cómics originales" },
+          { en: "hundreds of English phrases", es: "cientos de frases en inglés" },
+          { en: "digital tools for students", es: "herramientas digitales para estudiantes" }
+        ]
+      },
+      { base: "help", third: "helps", past: "helped", part: "helped", ing: "helping", es: "ayudar", type: "regular", cat: "daily",
+        phon: "jelp", tip: "'Helped' termina con sonido /t/: /jelpt/.",
+        comps: [
+          { en: "neighbors in the community", es: "a los vecinos en la comunidad" },
+          { en: "classmates with homework", es: "a compañeros con la tarea" },
+          { en: "people learn faster", es: "a las personas a aprender más rápido" }
+        ]
+      },
+      { base: "want", third: "wants", past: "wanted", part: "wanted", ing: "wanting", es: "querer", type: "regular", cat: "daily",
+        phon: "uont", tip: "'Wanted' pronuncia la terminación como /uón-tid/.",
+        comps: [
+          { en: "to improve pronunciation", es: "mejorar la pronunciación" },
+          { en: "to travel around the world", es: "viajar alrededor del mundo" },
+          { en: "to master English verbs", es: "dominar los verbos en inglés" }
+        ]
+      },
+      { base: "need", third: "needs", past: "needed", part: "needed", ing: "needing", es: "necesitar", type: "regular", cat: "daily",
+        phon: "nid", tip: "'Needed' se pronuncia /ní-did/.",
+        comps: [
+          { en: "more practice with questions", es: "más práctica con preguntas" },
+          { en: "a quiet place to study", es: "un lugar tranquilo para estudiar" },
+          { en: "five minutes to review", es: "cinco minutos para repasar" }
+        ]
+      },
+      { base: "use", third: "uses", past: "used", part: "used", ing: "using", es: "usar", type: "regular", cat: "work",
+        phon: "iuz", tip: "La 's' vibra como abeja (/iuz/). En pasado 'used' suena /iuzd/.",
+        comps: [
+          { en: "contractions naturally", es: "contracciones con naturalidad" },
+          { en: "this app every morning", es: "esta aplicación cada mañana" },
+          { en: "new words in context", es: "palabras nuevas en contexto" }
+        ]
+      },
+      { base: "open", third: "opens", past: "opened", part: "opened", ing: "opening", es: "abrir", type: "regular", cat: "daily",
+        phon: "óupen", tip: "El acento va en la primera sílaba: ÓU-pen.",
+        comps: [
+          { en: "the door to new opportunities", es: "la puerta a nuevas oportunidades" },
+          { en: "the window for fresh air", es: "la ventana para aire fresco" },
+          { en: "the book on page ten", es: "el libro en la página diez" }
+        ]
+      },
+      { base: "walk", third: "walks", past: "walked", part: "walked", ing: "walking", es: "caminar", type: "regular", cat: "daily",
+        phon: "uok", tip: "La 'l' es muda: suena /uok/ y en pasado /uokt/.",
+        comps: [
+          { en: "through the neighborhood park", es: "por el parque del vecindario" },
+          { en: "thirty minutes every day", es: "treinta minutos todos los días" },
+          { en: "to the local bookstore", es: "a la librería local" }
+        ]
+      },
+      { base: "run", third: "runs", past: "ran", part: "run", ing: "running", es: "correr / ejecutar", type: "irregular", cat: "daily",
+        phon: "ran", tip: "En inglés técnico también significa 'ejecutar un programa' (run code).",
+        comps: [
+          { en: "in the park at sunrise", es: "en el parque al amanecer" },
+          { en: "the program without errors", es: "el programa sin errores" },
+          { en: "fast to catch the bus", es: "rápido para alcanzar el autobús" }
+        ]
+      },
+      { base: "sleep", third: "sleeps", past: "slept", part: "slept", ing: "sleeping", es: "dormir", type: "irregular", cat: "daily",
+        phon: "slip", tip: "No pongas 'e' antes de 'sl': empieza directo /slip/.",
+        comps: [
+          { en: "eight hours every night", es: "ocho horas cada noche" },
+          { en: "peacefully after studying", es: "tranquilamente después de estudiar" },
+          { en: "early before an exam", es: "temprano antes de un examen" }
+        ]
+      },
+      { base: "cook", third: "cooks", past: "cooked", part: "cooked", ing: "cooking", es: "cocinar", type: "regular", cat: "daily",
+        phon: "kuk", tip: "Vocal 'u' corta y rápida: /kuk/.",
+        comps: [
+          { en: "traditional Mexican dishes", es: "platillos tradicionales mexicanos" },
+          { en: "dinner for the whole family", es: "la cena para toda la familia" },
+          { en: "something quick and tasty", es: "algo rápido y sabroso" }
+        ]
+      },
+      { base: "clean", third: "cleans", past: "cleaned", part: "cleaned", ing: "cleaning", es: "limpiar", type: "regular", cat: "daily",
+        phon: "clin", tip: "'Cleaned' termina con vibración suave de 'd': /clind/.",
+        comps: [
+          { en: "the desk before working", es: "el escritorio antes de trabajar" },
+          { en: "the database carefully", es: "la base de datos cuidadosamente" },
+          { en: "the room on Saturday", es: "la habitación el sábado" }
+        ]
+      },
+      { base: "teach", third: "teaches", past: "taught", part: "taught", ing: "teaching", es: "enseñar", type: "irregular", cat: "work",
+        phon: "tich", tip: "'Taught' rima con 'bought' (/tot/).",
+        comps: [
+          { en: "children with creative games", es: "a niños con juegos creativos" },
+          { en: "useful skills to others", es: "habilidades útiles a otros" },
+          { en: "how to pronounce vowels", es: "cómo pronunciar las vocales" }
+        ]
+      },
+      { base: "practice", third: "practices", past: "practiced", part: "practiced", ing: "practicing", es: "practicar", type: "regular", cat: "work",
+        phon: "práktis", tip: "'Practiced' termina en sonido /t/: /práktist/.",
+        comps: [
+          { en: "speaking out loud daily", es: "hablar en voz alta diariamente" },
+          { en: "past and future tenses", es: "tiempos pasado y futuro" },
+          { en: "with confidence and joy", es: "con confianza y alegría" }
+        ]
+      },
+      { base: "solve", third: "solves", past: "solved", part: "solved", ing: "solving", es: "resolver", type: "regular", cat: "work",
+        phon: "solv", tip: "Haz vibrar la 'v' final: /solv/.",
+        comps: [
+          { en: "complex logic puzzles", es: "acertijos lógicos complejos" },
+          { en: "real community challenges", es: "retos reales de la comunidad" },
+          { en: "the exercise step by step", es: "el ejercicio paso a paso" }
+        ]
+      },
+      { base: "design", third: "designs", past: "designed", part: "designed", ing: "designing", es: "diseñar", type: "regular", cat: "work",
+        phon: "di-záin", tip: "La 'g' es muda y la 's' suena como 'z' vibrante: /di-záin/.",
+        comps: [
+          { en: "responsive user interfaces", es: "interfaces de usuario responsivas" },
+          { en: "colorful comic panels", es: "viñetas de cómic coloridas" },
+          { en: "engaging learning activities", es: "actividades de aprendizaje atractivas" }
+        ]
+      },
+      { base: "pay", third: "pays", past: "paid", part: "paid", ing: "paying", es: "pagar / prestar", type: "irregular", cat: "daily",
+        phon: "pei", tip: "'Pay attention' significa 'prestar atención'.",
+        comps: [
+          { en: "attention to small details", es: "atención a los pequeños detalles" },
+          { en: "for the groceries at the store", es: "por las compras en la tienda" },
+          { en: "the electricity bill online", es: "el recibo de luz en línea" }
+        ]
+      },
+      { base: "send", third: "sends", past: "sent", part: "sent", ing: "sending", es: "enviar", type: "irregular", cat: "work",
+        phon: "send", tip: "En pasado y participio cambia la 'd' final por 't': 'sent'.",
+        comps: [
+          { en: "an email to the coordinator", es: "un correo a la coordinadora" },
+          { en: "a voice message in English", es: "un mensaje de voz en inglés" },
+          { en: "the weekly report on time", es: "el reporte semanal a tiempo" }
+        ]
+      },
+      { base: "meet", third: "meets", past: "met", part: "met", ing: "meeting", es: "conocer / reunirse", type: "irregular", cat: "daily",
+        phon: "mit", tip: "'Meet' (doble e) tiene vocal larga; 'met' (una e) tiene vocal corta.",
+        comps: [
+          { en: "interesting people at events", es: "personas interesantes en eventos" },
+          { en: "with the team every Monday", es: "con el equipo cada lunes" },
+          { en: "at the cultural center", es: "en el centro cultural" }
+        ]
+      },
+      { base: "win", third: "wins", past: "won", part: "won", ing: "winning", es: "ganar", type: "irregular", cat: "daily",
+        phon: "uin", tip: "El pasado 'won' se pronuncia /uan/ (igual que el número 'one').",
+        comps: [
+          { en: "the vocabulary challenge", es: "el reto de vocabulario" },
+          { en: "new badges by practicing", es: "nuevas insignias practicando" },
+          { en: "first place in the contest", es: "el primer lugar en el concurso" }
+        ]
+      },
+      { base: "sing", third: "sings", past: "sang", part: "sung", ing: "singing", es: "cantar", type: "irregular", cat: "daily",
+        phon: "sing", tip: "La 'g' final es nasal, casi no explota: sing - sang - sung.",
+        comps: [
+          { en: "songs in English to practice", es: "canciones en inglés para practicar" },
+          { en: "happily in the morning", es: "alegremente por la mañana" },
+          { en: "on stage during the play", es: "en el escenario durante la obra" }
+        ]
+      },
+      { base: "improve", third: "improves", past: "improved", part: "improved", ing: "improving", es: "mejorar", type: "regular", cat: "work",
+        phon: "im-prúv", tip: "Excelente verbo para hablar de progreso personal y profesional.",
+        comps: [
+          { en: "English fluency every week", es: "la fluidez en inglés cada semana" },
+          { en: "pronunciation with daily audio", es: "la pronunciación con audio diario" },
+          { en: "the project step by step", es: "el proyecto paso a paso" }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       2. DEFINICIÓN DE FASES Y LOGROS DESBLOQUEABLES
+       ========================================================================== */
+    const PHASES = [
+      { id: "affirmative_present_simple", label: "✅ Presente Simple" },
+      { id: "question_present_simple", label: "❓ Pregunta Presente" },
+      { id: "affirmative_past_simple", label: "✅ Pasado Simple" },
+      { id: "question_past_simple", label: "❓ Pregunta Pasado" },
+      { id: "affirmative_future_simple", label: "✅ Futuro Simple" },
+      { id: "question_future_simple", label: "❓ Pregunta Futuro" },
+      { id: "affirmative_present_continuous", label: "🔵 Presente Continuo" },
+      { id: "question_present_continuous", label: "🔵 Preg. Pres. Continuo" },
+      { id: "affirmative_past_continuous", label: "🔵 Pasado Continuo" },
+      { id: "question_past_continuous", label: "🔵 Preg. Pas. Continuo" },
+      { id: "affirmative_future_continuous", label: "🔵 Futuro Continuo" },
+      { id: "question_future_continuous", label: "🔵 Preg. Fut. Continuo" },
+      { id: "affirmative_present_perfect", label: "🟣 Presente Perfecto" },
+      { id: "question_present_perfect", label: "🟣 Preg. Pres. Perfecto" },
+      { id: "affirmative_past_perfect", label: "🟣 Pasado Perfecto" },
+      { id: "affirmative_future_perfect", label: "🟣 Futuro Perfecto" },
+      { id: "affirmative_present_modal", label: "🟠 Modales Afirmación" },
+      { id: "question_present_modal", label: "🟠 Modales Pregunta" }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "first_phrase", icon: "🌱", title: "Primera Chispa", desc: "Genera tu primera frase en inglés.", check: s => s.totalSentences >= 1 },
+      { id: "ten_phrases", icon: "🔥", title: "En Racha", desc: "Crea 10 frases diferentes.", check: s => s.totalSentences >= 10 },
+      { id: "thirty_phrases", icon: "🚀", title: "Fábrica de Frases", desc: "Crea 30 frases en total.", check: s => s.totalSentences >= 30 },
+      { id: "curious_mind", icon: "❓", title: "Mente Curiosa", desc: "Formula 5 preguntas en inglés.", check: s => s.questionsCount >= 5 },
+      { id: "time_traveler", icon: "⏳", title: "Viajero del Tiempo", desc: "Usa Pasado, Presente y Futuro.", check: s => s.tensesUsed.past && s.tensesUsed.present && s.tensesUsed.future },
+      { id: "contraction_pro", icon: "⚡", title: "Maestro de Contracciones", desc: "Genera 5 frases usando contracciones.", check: s => s.contractionsCount >= 5 },
+      { id: "negative_master", icon: "🚫", title: "El Poder del No", desc: "Crea 3 frases en forma negativa.", check: s => s.negativesCount >= 3 },
+      { id: "irregular_hunter", icon: "🐉", title: "Cazador de Irregulares", desc: "Practica 8 verbos irregulares distintos.", check: s => s.irregularsUsed.length >= 8 },
+      { id: "audio_learner", icon: "🎧", title: "Oído Entrenado", desc: "Escucha la pronunciación 5 veces.", check: s => s.audioPlays >= 5 },
+      { id: "continuous_fan", icon: "🔵", title: "Acción en Curso", desc: "Explora el tiempo Continuo (-ing).", check: s => s.aspectsUsed.continuous },
+      { id: "perfect_scholar", icon: "🟣", title: "Nivel Avanzado: Perfecto", desc: "Construye una frase en tiempo Perfecto.", check: s => s.aspectsUsed.perfect },
+      { id: "modal_architect", icon: "👑", title: "Arquitecto Políglota", desc: "Descubre 10 o más fases gramaticales.", check: s => s.discoveredPhases.length >= 10 }
+    ];
+
+    /* ==========================================================================
+       3. ESTADO DE LA APLICACIÓN Y PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================== */
+    const STORAGE_KEY = "fraselab_english_state_v1";
+
+    const defaultState = {
+      dark: false,
+      sound: true,
+      slowVoice: false,
+      xp: 0,
+      totalSentences: 0,
+      questionsCount: 0,
+      negativesCount: 0,
+      contractionsCount: 0,
+      audioPlays: 0,
+      tensesUsed: { past: false, present: false, future: false },
+      aspectsUsed: { simple: true, continuous: false, perfect: false, modal: false },
+      verbsUsed: [],
+      irregularsUsed: [],
+      discoveredPhases: [],
+      unlockedAchievements: [],
+      history: []
+    };
+
+    let state = loadState();
+
+    // Selección activa del constructor
+    let current = {
+      type: "affirmative", // affirmative | question
+      negative: false,
+      contraction: true,
+      tense: "present",    // past | present | future
+      aspect: "simple",    // simple | continuous | perfect | modal
+      subject: "I",        // I | You | He | She | It | We | They
+      verb: VERBS[3],      // "learn" por defecto
+      compIndex: 0,
+      filter: "all",
+      search: ""
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage:", e);
+      }
+    }
+
+    /* ==========================================================================
+       4. EFECTOS DE SONIDO SINTETIZADOS (WEB AUDIO API) Y VOZ (SPEECHSYNTHESIS)
+       ========================================================================== */
+    let audioCtx = null;
+
+    function playTone(freq = 520, duration = 0.08, type = "sine") {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0.09, "triangle");
+      setTimeout(() => playTone(659.25, 0.14, "triangle"), 75);
+    }
+
+    function speakEnglish(text, slow = false) {
+      if (!("speechSynthesis" in window)) {
+        showToast("⚠️ Tu navegador no soporta síntesis de voz.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = slow || state.slowVoice ? 0.68 : 0.96;
+      utter.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang.startsWith("en-US") && v.name.includes("Google"))
+                   || voices.find(v => v.lang.startsWith("en-"));
+      if (enVoice) utter.voice = enVoice;
+
+      window.speechSynthesis.speak(utter);
+
+      state.audioPlays++;
+      checkAchievements();
+      saveState();
+    }
+
+    /* ==========================================================================
+       5. MOTOR GRAMATICAL EXACTO (AFIRMACIÓN, PREGUNTA, NEGACIÓN, CONTRACCIONES)
+       ========================================================================== */
+    const SUBJECT_ES = {
+      I: "Yo", You: "Tú", He: "Él", She: "Ella", It: "Eso", We: "Nosotros", They: "Ellos"
+    };
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function lowerFirst(str, sub) {
+      return sub === "I" ? str : str.charAt(0).toLowerCase() + str.slice(1);
+    }
+
+    function buildSentence(cfg) {
+      const { type, negative, contraction, tense, aspect, subject, verb, compIndex } = cfg;
+      const is3rdSg = (subject === "He" || subject === "She" || subject === "It");
+      const isPluralOrYou = (subject === "You" || subject === "We" || subject === "They");
+      const compObj = verb.comps[compIndex % verb.comps.length];
+      const compEn = (subject === "It" && compObj.itEn) ? compObj.itEn : compObj.en;
+      const compEs = (subject === "It" && compObj.itEs) ? compObj.itEs : compObj.es;
+
+      let en = "";
+      let formula = "";
+      let explanation = "";
+      let esPrefix = "";
+
+      // --- CASO A: SIMPLE ---
+      if (aspect === "simple") {
+        if (tense === "present") {
+          if (verb.base === "be") {
+            // Verbo TO BE en Presente
+            const beForm = subject === "I" ? "am" : (is3rdSg ? "is" : "are");
+            if (type === "affirmative") {
+              if (!negative) {
+                const cMap = { I: "I'm", You: "You're", He: "He's", She: "She's", It: "It's", We: "We're", They: "They're" };
+                en = contraction ? `${cMap[subject]} ${compEn}.` : `${subject} ${beForm} ${compEn}.`;
+                formula = contraction ? "[Pronombre+Be contraído] + Complemento" : "[Sujeto] + am/is/are + Complemento";
+                explanation = contraction
+                  ? `En inglés hablado casi siempre se contrae el sujeto con el verbo "to be" (${cMap[subject]}).`
+                  : `Con "${subject}", el verbo "to be" toma la forma "${beForm}".`;
+                esPrefix = `${SUBJECT_ES[subject]} estoy/es`;
+              } else {
+                const cNeg = { I: "I'm not", You: "You aren't", He: "He isn't", She: "She isn't", It: "It isn't", We: "We aren't", They: "They aren't" };
+                en = contraction ? `${cNeg[subject]} ${compEn}.` : `${subject} ${beForm} not ${compEn}.`;
+                formula = "[Sujeto + Be + not] + Complemento";
+                explanation = `El verbo "to be" no necesita "do/does" para negar; lleva "not" directamente.`;
+                esPrefix = `${SUBJECT_ES[subject]} no`;
+              }
+            } else {
+              // Pregunta con TO BE
+              if (!negative) {
+                en = `${capitalize(beForm)} ${lowerFirst(subject, subject)} ${compEn}?`;
+                formula = "Am/Is/Are + [Sujeto] + Complemento?";
+                explanation = `Para preguntar con "to be", simplemente invierte el orden entre "${beForm}" y "${subject}".`;
+              } else {
+                const qNeg = subject === "I" ? "Aren't I" : (is3rdSg ? `Isn't ${lowerFirst(subject, subject)}` : `Aren't ${lowerFirst(subject, subject)}`);
+                en = contraction ? `${qNeg} ${compEn}?` : `${capitalize(beForm)} ${lowerFirst(subject, subject)} not ${compEn}?`;
+                formula = "Isn't/Aren't + [Sujeto] + Complemento?";
+                explanation = `Las preguntas negativas con contracción suenan muy naturales para confirmar algo.`;
+              }
+              esPrefix = `¿${SUBJECT_ES[subject]}`;
+            }
+          } else {
+            // Verbos normales en Presente Simple
+            const aux = is3rdSg ? "does" : "do";
+            const auxNeg = is3rdSg ? (contraction ? "doesn't" : "does not") : (contraction ? "don't" : "do not");
+            const verbAffirm = is3rdSg ? verb.third : verb.base;
+
+            if (type === "affirmative") {
+              if (!negative) {
+                en = `${subject} ${verbAffirm} ${compEn}.`;
+                formula = is3rdSg ? "[He/She/It] + Verbo(-s/-es) + Complemento" : "[I/You/We/They] + Verbo Base + Complemento";
+                explanation = is3rdSg
+                  ? `¡Regla de oro! En presente simple afirmativo con "${subject}", se agrega "-s/-es" al verbo (${verb.base} → ${verb.third}).`
+                  : `Con "${subject}", el verbo permanece intacto en su forma base (${verb.base}).`;
+                esPrefix = `${SUBJECT_ES[subject]}`;
+              } else {
+                en = `${subject} ${auxNeg} ${verb.base} ${compEn}.`;
+                formula = `[Sujeto] + ${auxNeg} + Verbo Base + Complemento`;
+                explanation = `Al usar el auxiliar "${auxNeg}", el verbo principal ("${verb.base}") vuelve a su forma base sin "-s".`;
+                esPrefix = `${SUBJECT_ES[subject]} no`;
+              }
+            } else {
+              if (!negative) {
+                en = `${capitalize(aux)} ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`;
+                formula = `${capitalize(aux)} + [Sujeto] + Verbo Base + Complemento?`;
+                explanation = `Las preguntas en presente simple inician con "${capitalize(aux)}" y el verbo principal va en forma base.`;
+              } else {
+                const qAux = is3rdSg ? (contraction ? "Doesn't" : "Does") : (contraction ? "Don't" : "Do");
+                en = contraction
+                  ? `${qAux} ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`
+                  : `${qAux} ${lowerFirst(subject, subject)} not ${verb.base} ${compEn}?`;
+                formula = `${qAux} + [Sujeto] + Verbo Base + Complemento?`;
+                explanation = `Pregunta negativa para expresar sorpresa o pedir confirmación.`;
+              }
+              esPrefix = `¿${SUBJECT_ES[subject]}`;
+            }
+          }
+        } else if (tense === "past") {
+          // PASADO SIMPLE
+          if (verb.base === "be") {
+            const wasWere = isPluralOrYou ? "were" : "was";
+            const negWasWere = contraction ? (isPluralOrYou ? "weren't" : "wasn't") : `${wasWere} not`;
+            if (type === "affirmative") {
+              en = negative ? `${subject} ${negWasWere} ${compEn}.` : `${subject} ${wasWere} ${compEn}.`;
+              formula = `[Sujeto] + ${negative ? negWasWere : wasWere} + Complemento`;
+              explanation = `En pasado, "to be" usa "was" (I/He/She/It) o "were" (You/We/They).`;
+            } else {
+              en = negative && contraction
+                ? `${capitalize(negWasWere)} ${lowerFirst(subject, subject)} ${compEn}?`
+                : `${capitalize(wasWere)} ${lowerFirst(subject, subject)} ${negative ? "not " : ""}${compEn}?`;
+              formula = `Was/Were + [Sujeto] + Complemento?`;
+              explanation = `Invierte "${wasWere}" antes del sujeto para formar la pregunta en pasado.`;
+            }
+          } else {
+            const didNeg = contraction ? "didn't" : "did not";
+            if (type === "affirmative") {
+              if (!negative) {
+                en = `${subject} ${verb.past} ${compEn}.`;
+                formula = "[Sujeto] + Verbo en Pasado + Complemento";
+                explanation = verb.type === "irregular"
+                  ? `"${verb.base}" es irregular: su forma en pasado cambia a "${verb.past}" para todos los pronombres.`
+                  : `"${verb.base}" es regular: forma su pasado añadiendo "-ed" (${verb.past}).`;
+              } else {
+                en = `${subject} ${didNeg} ${verb.base} ${compEn}.`;
+                formula = `[Sujeto] + ${didNeg} + Verbo Base + Complemento`;
+                explanation = `¡Atención! Como "${didNeg}" ya marca el pasado, el verbo regresa a su forma base ("${verb.base}").`;
+              }
+            } else {
+              if (!negative) {
+                en = `Did ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`;
+                formula = "Did + [Sujeto] + Verbo Base + Complemento?";
+                explanation = `"Did" abre la pregunta en pasado para todos los pronombres y mantiene el verbo en forma base.`;
+              } else {
+                en = contraction
+                  ? `Didn't ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`
+                  : `Did ${lowerFirst(subject, subject)} not ${verb.base} ${compEn}?`;
+                formula = "Didn't + [Sujeto] + Verbo Base + Complemento?";
+                explanation = `"Didn't" contrae "Did + not" al inicio de la pregunta.`;
+              }
+            }
+          }
+        } else if (tense === "future") {
+          // FUTURO SIMPLE (WILL)
+          const willPos = contraction ? `${subject}'ll` : `${subject} will`;
+          const willNeg = contraction ? `${subject} won't` : `${subject} will not`;
+          if (type === "affirmative") {
+            en = negative ? `${willNeg} ${verb.base} ${compEn}.` : `${willPos} ${verb.base} ${compEn}.`;
+            formula = `[Sujeto + ${negative ? (contraction ? "won't" : "will not") : (contraction ? "'ll" : "will")}] + Verbo Base + Complemento`;
+            explanation = contraction
+              ? `En futuro con contracción, "will" se une al pronombre (${willPos}) o cambia a "won't" en negativo.`
+              : `"Will" funciona igual para todos los pronombres y siempre va seguido del verbo base.`;
+          } else {
+            if (!negative) {
+              en = `Will ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`;
+              formula = "Will + [Sujeto] + Verbo Base + Complemento?";
+              explanation = `Coloca "Will" al inicio para preguntar sobre planes, decisiones o predicciones futuras.`;
+            } else {
+              en = contraction
+                ? `Won't ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`
+                : `Will ${lowerFirst(subject, subject)} not ${verb.base} ${compEn}?`;
+              formula = "Won't + [Sujeto] + Verbo Base + Complemento?";
+              explanation = `"Won't" es la contracción irregular de "will not".`;
+            }
+          }
+        }
+      }
+
+      // --- CASO B: CONTINUO (-ING) ---
+      else if (aspect === "continuous") {
+        if (tense === "present") {
+          const beForm = subject === "I" ? "am" : (is3rdSg ? "is" : "are");
+          const cPos = { I: "I'm", You: "You're", He: "He's", She: "She's", It: "It's", We: "We're", They: "They're" };
+          const cNeg = { I: "I'm not", You: "You aren't", He: "He isn't", She: "She isn't", It: "It isn't", We: "We aren't", They: "They aren't" };
+          if (type === "affirmative") {
+            en = negative
+              ? `${contraction ? cNeg[subject] : `${subject} ${beForm} not`} ${verb.ing} ${compEn}.`
+              : `${contraction ? cPos[subject] : `${subject} ${beForm}`} ${verb.ing} ${compEn}.`;
+          } else {
+            en = negative && contraction
+              ? `${subject === "I" ? "Aren't I" : (is3rdSg ? `Isn't ${lowerFirst(subject, subject)}` : `Aren't ${lowerFirst(subject, subject)}`)} ${verb.ing} ${compEn}?`
+              : `${capitalize(beForm)} ${lowerFirst(subject, subject)} ${negative ? "not " : ""}${verb.ing} ${compEn}?`;
+          }
+          formula = `[Sujeto + am/is/are] + Verbo(-ing: ${verb.ing}) + Complemento`;
+          explanation = `El Presente Continuo describe acciones que ocurren justo ahora usando "to be" + gerundio (${verb.ing}).`;
+        } else if (tense === "past") {
+          const wasWere = isPluralOrYou ? "were" : "was";
+          const negWW = contraction ? (isPluralOrYou ? "weren't" : "wasn't") : `${wasWere} not`;
+          if (type === "affirmative") {
+            en = `${subject} ${negative ? negWW : wasWere} ${verb.ing} ${compEn}.`;
+          } else {
+            en = negative && contraction
+              ? `${capitalize(negWW)} ${lowerFirst(subject, subject)} ${verb.ing} ${compEn}?`
+              : `${capitalize(wasWere)} ${lowerFirst(subject, subject)} ${negative ? "not " : ""}${verb.ing} ${compEn}?`;
+          }
+          formula = `[Sujeto + was/were] + Verbo(-ing: ${verb.ing}) + Complemento`;
+          explanation = `El Pasado Continuo expresa una acción que estaba en desarrollo en un momento del pasado.`;
+        } else {
+          const willPart = negative ? (contraction ? `${subject} won't be` : `${subject} will not be`) : (contraction ? `${subject}'ll be` : `${subject} will be`);
+          if (type === "affirmative") {
+            en = `${willPart} ${verb.ing} ${compEn}.`;
+          } else {
+            en = negative && contraction
+              ? `Won't ${lowerFirst(subject, subject)} be ${verb.ing} ${compEn}?`
+              : `Will ${lowerFirst(subject, subject)} ${negative ? "not " : ""}be ${verb.ing} ${compEn}?`;
+          }
+          formula = `[Sujeto + will be] + Verbo(-ing: ${verb.ing}) + Complemento`;
+          explanation = `El Futuro Continuo proyecta una acción que estará sucediendo en algún punto del futuro.`;
+        }
+      }
+
+      // --- CASO C: PERFECTO (HAVE/HAS/HAD + PARTICIPIO) ---
+      else if (aspect === "perfect") {
+        if (tense === "present") {
+          const aux = is3rdSg ? "has" : "have";
+          const cPos = is3rdSg ? `${subject}'s` : `${subject}'ve`;
+          const cNeg = is3rdSg ? `${subject} hasn't` : `${subject} haven't`;
+          if (type === "affirmative") {
+            en = negative
+              ? `${contraction ? cNeg : `${subject} ${aux} not`} ${verb.part} ${compEn}.`
+              : `${contraction ? cPos : `${subject} ${aux}`} ${verb.part} ${compEn}.`;
+          } else {
+            en = negative && contraction
+              ? `${is3rdSg ? "Hasn't" : "Haven't"} ${lowerFirst(subject, subject)} ${verb.part} ${compEn}?`
+              : `${capitalize(aux)} ${lowerFirst(subject, subject)} ${negative ? "not " : ""}${verb.part} ${compEn}?`;
+          }
+          formula = `[Sujeto + have/has] + Participio(${verb.part}) + Complemento`;
+          explanation = `El Presente Perfecto conecta experiencias pasadas con el presente usando "have/has" + participio (${verb.part}).`;
+        } else if (tense === "past") {
+          const cPos = `${subject}'d`;
+          const cNeg = `${subject} hadn't`;
+          if (type === "affirmative") {
+            en = negative
+              ? `${contraction ? cNeg : `${subject} had not`} ${verb.part} ${compEn}.`
+              : `${contraction ? cPos : `${subject} had`} ${verb.part} ${compEn}.`;
+          } else {
+            en = negative && contraction
+              ? `Hadn't ${lowerFirst(subject, subject)} ${verb.part} ${compEn}?`
+              : `Had ${lowerFirst(subject, subject)} ${negative ? "not " : ""}${verb.part} ${compEn}?`;
+          }
+          formula = `[Sujeto + had] + Participio(${verb.part}) + Complemento`;
+          explanation = `El Pasado Perfecto indica que una acción ocurrió antes de otro momento en el pasado ("había...").`;
+        } else {
+          const auxPos = contraction ? `${subject}'ll have` : `${subject} will have`;
+          const auxNeg = contraction ? `${subject} won't have` : `${subject} will not have`;
+          if (type === "affirmative") {
+            en = `${negative ? auxNeg : auxPos} ${verb.part} ${compEn}.`;
+          } else {
+            en = negative && contraction
+              ? `Won't ${lowerFirst(subject, subject)} have ${verb.part} ${compEn}?`
+              : `Will ${lowerFirst(subject, subject)} ${negative ? "not " : ""}have ${verb.part} ${compEn}?`;
+          }
+          formula = `[Sujeto + will have] + Participio(${verb.part}) + Complemento`;
+          explanation = `El Futuro Perfecto expresa algo que ya estará terminado para cierta fecha futura ("habrá...").`;
+        }
+      }
+
+      // --- CASO D: MODALES (CAN / COULD / WOULD) ---
+      else if (aspect === "modal") {
+        const modal = tense === "present" ? "can" : (tense === "past" ? "could" : "would");
+        const negModal = contraction
+          ? (modal === "can" ? "can't" : (modal === "could" ? "couldn't" : "wouldn't"))
+          : `${modal} not`;
+        const posModal = (modal === "would" && contraction) ? `${subject}'d` : `${subject} ${modal}`;
+
+        if (type === "affirmative") {
+          en = negative ? `${subject} ${negModal} ${verb.base} ${compEn}.` : `${posModal} ${verb.base} ${compEn}.`;
+        } else {
+          en = negative && contraction
+            ? `${capitalize(negModal)} ${lowerFirst(subject, subject)} ${verb.base} ${compEn}?`
+            : `${capitalize(modal)} ${lowerFirst(subject, subject)} ${negative ? "not " : ""}${verb.base} ${compEn}?`;
+        }
+        formula = `[Sujeto + ${modal}] + Verbo Base(${verb.base}) + Complemento`;
+        explanation = `Los verbos modales (${modal}) nunca cambian con He/She/It y siempre van seguidos del verbo en forma base.`;
+      }
+
+      // Traducción contextual natural al español
+      const es = buildSpanishTranslation(cfg, compEs);
+      const phonetic = buildSpanishPhonetic(en);
+
+      return { en, es, phonetic, formula, explanation };
+    }
+
+    function buildSpanishTranslation(cfg, compEs) {
+      const { type, negative, tense, aspect, subject, verb } = cfg;
+      const sub = SUBJECT_ES[subject];
+      const negWord = negative ? "no " : "";
+      let timeTag = "";
+
+      if (aspect === "simple") {
+        timeTag = tense === "present" ? `(Presente: ${verb.es})` : (tense === "past" ? `(Pasado: ${verb.es})` : `(Futuro: ${verb.es})`);
+      } else if (aspect === "continuous") {
+        timeTag = tense === "present" ? `(Está/Estoy + -ando/-iendo: ${verb.es})` : (tense === "past" ? `(Estaba + -ando/-iendo: ${verb.es})` : `(Estará + -ando/-iendo: ${verb.es})`);
+      } else if (aspect === "perfect") {
+        timeTag = tense === "present" ? `(Ha/He + participio: ${verb.es})` : (tense === "past" ? `(Había + participio: ${verb.es})` : `(Habrá + participio: ${verb.es})`);
+      } else {
+        timeTag = tense === "present" ? `(Puede: ${verb.es})` : (tense === "past" ? `(Podía/Pudo: ${verb.es})` : `(Haría / Condicional: ${verb.es})`);
+      }
+
+      const core = `${sub} ${negWord}[${verb.es}] ${compEs}`;
+      return type === "question" ? `¿${core}? ${timeTag}` : `${core}. ${timeTag}`;
+    }
+
+    function buildSpanishPhonetic(sentence) {
+      // Aproximación fonética amigable para hispanohablantes
+      const map = [
+        [/\bI'm\b/gi, "Aim"], [/\bYou're\b/gi, "Yur"], [/\bHe's\b/gi, "Jis"], [/\bShe's\b/gi, "Shis"],
+        [/\bIt's\b/gi, "Its"], [/\bWe're\b/gi, "Uir"], [/\bThey're\b/gi, "Deir"],
+        [/\bI'll\b/gi, "Ail"], [/\bYou'll\b/gi, "Yul"], [/\bHe'll\b/gi, "Jil"], [/\bShe'll\b/gi, "Shil"],
+        [/\bWe'll\b/gi, "Uil"], [/\bThey'll\b/gi, "Deil"], [/\bwon't\b/gi, "uount"],
+        [/\bdon't\b/gi, "dount"], [/\bdoesn't\b/gi, "dázent"], [/\bdidn't\b/gi, "dídent"],
+        [/\bisn't\b/gi, "ísent"], [/\baren't\b/gi, "árent"], [/\bwasn't\b/gi, "uósent"], [/\bweren't\b/gi, "uérent"],
+        [/\bhaven't\b/gi, "jávent"], [/\bhasn't\b/gi, "jásent"], [/\bhadn't\b/gi, "jádent"],
+        [/\bcan't\b/gi, "kant"], [/\bcouldn't\b/gi, "kúdent"], [/\bwouldn't\b/gi, "uúdent"],
+        [/\bI've\b/gi, "Aiv"], [/\bYou've\b/gi, "Yuv"], [/\bWe've\b/gi, "Uiv"], [/\bThey've\b/gi, "Deiv"],
+        [/\bI'd\b/gi, "Aid"], [/\bYou'd\b/gi, "Yud"], [/\bHe'd\b/gi, "Jid"], [/\bShe'd\b/gi, "Shid"],
+        [/\bDoes\b/gi, "Daz"], [/\bDo\b/gi, "Du"], [/\bDid\b/gi, "Did"], [/\bWill\b/gi, "Uil"],
+        [/\bWould\b/gi, "Uud"], [/\bCould\b/gi, "Kud"], [/\bCan\b/gi, "Kan"],
+        [/\bHave\b/gi, "Jav"], [/\bHas\b/gi, "Jas"], [/\bHad\b/gi, "Jad"],
+        [/\bShe\b/gi, "Shi"], [/\bHe\b/gi, "Ji"], [/\bThey\b/gi, "Dei"], [/\bWe\b/gi, "Ui"], [/\bYou\b/gi, "Yu"], [/\bI\b/g, "Ai"],
+        [/tion\b/gi, "shon"], [/ing\b/gi, "in"], [/th/gi, "d"], [/ee/gi, "i"], [/oo/gi, "u"], [/sh/gi, "sh"], [/ph/gi, "f"]
+      ];
+      let res = sentence;
+      map.forEach(([regex, rep]) => { res = res.replace(regex, rep); });
+      return `/${res.replace(/[.?!]/g, "")}/`;
+    }
+
+    /* ==========================================================================
+       6. ACTUALIZACIÓN DE INTERFAZ, PROGRESO Y LOGROS
+       ========================================================================== */
+    function generateAndRecord(registerProgress = true) {
+      const result = buildSentence(current);
+
+      // Actualizar tarjeta de resultado
+      const typeLabel = current.type === "question" ? "❓ Pregunta" : "✅ Afirmación";
+      const negLabel = current.negative ? "🚫 Negativa" : "➕ Positiva";
+      const tenseLabel = current.tense === "past" ? "⏪ Pasado" : (current.tense === "present" ? "⏺️ Presente" : "⏩ Futuro");
+      const aspectMap = { simple: "Simple", continuous: "Continuo", perfect: "Perfecto", modal: "Modal" };
+
+      document.getElementById("resultMeta").innerHTML = `
+        <span class="meta-tag">${typeLabel}</span>
+        <span class="meta-tag">${negLabel}</span>
+        <span class="meta-tag">${tenseLabel} • ${aspectMap[current.aspect]}</span>
+        <span class="meta-tag">${current.contraction ? "⚡ Con Contracción" : "📝 Sin Contracción"}</span>
+      `;
+
+      document.getElementById("sentenceEn").textContent = result.en;
+      document.getElementById("sentencePhonetic").textContent = `🗣️ Pronunciación guía: ${result.phonetic}`;
+      document.getElementById("sentenceEs").textContent = `"${result.es}"`;
+      document.getElementById("formulaBox").textContent = result.formula;
+      document.getElementById("grammarExplanation").textContent = result.explanation;
+      document.getElementById("pronunciationTip").textContent = current.verb.tip;
+      document.getElementById("verbConjugationInfo").textContent =
+        `Formas del verbo "${current.verb.base}": Base: ${current.verb.base} | Pasado: ${current.verb.past} | Participio: ${current.verb.part} | -ing: ${current.verb.ing}`;
+
+      if (registerProgress) {
+        state.totalSentences++;
+        state.xp += 15;
+        if (current.type === "question") state.questionsCount++;
+        if (current.negative) state.negativesCount++;
+        if (current.contraction) state.contractionsCount++;
+
+        state.tensesUsed[current.tense] = true;
+        state.aspectsUsed[current.aspect] = true;
+
+        if (!state.verbsUsed.includes(current.verb.base)) {
+          state.verbsUsed.push(current.verb.base);
+        }
+        if (current.verb.type === "irregular" && !state.irregularsUsed.includes(current.verb.base)) {
+          state.irregularsUsed.push(current.verb.base);
+        }
+
+        const phaseKey = `${current.type}_${current.tense}_${current.aspect}`;
+        if (!state.discoveredPhases.includes(phaseKey)) {
+          state.discoveredPhases.push(phaseKey);
+          state.xp += 25;
+        }
+
+        // Guardar en historial (máximo 35 recientes)
+        state.history.unshift({
+          en: result.en,
+          es: result.es,
+          tag: `${tenseLabel} • ${aspectMap[current.aspect]}`
+        });
+        if (state.history.length > 35) state.history.pop();
+
+        checkAchievements();
+        saveState();
+        renderProgressUI();
+      }
+    }
+
+    function checkAchievements() {
+      let newlyUnlocked = null;
+      ACHIEVEMENTS.forEach(ach => {
+        if (!state.unlockedAchievements.includes(ach.id) && ach.check(state)) {
+          state.unlockedAchievements.push(ach.id);
+          state.xp += 40;
+          newlyUnlocked = ach;
+        }
+      });
+      if (newlyUnlocked) {
+        playSuccessChime();
+        showToast(`🏆 ¡Logro desbloqueado: ${newlyUnlocked.title}!`);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function getLevelTitle(xp) {
+      if (xp < 150) return { title: "Nivel 1: Explorador", pct: (xp / 150) * 100 };
+      if (xp < 400) return { title: "Nivel 2: Constructor", pct: ((xp - 150) / 250) * 100 };
+      if (xp < 800) return { title: "Nivel 3: Comunicador", pct: ((xp - 400) / 400) * 100 };
+      if (xp < 1400) return { title: "Nivel 4: Estratega", pct: ((xp - 800) / 600) * 100 };
+      return { title: "Nivel 5: Maestro Políglota", pct: 100 };
+    }
+
+    function renderProgressUI() {
+      const lvl = getLevelTitle(state.xp);
+      document.getElementById("statLevel").textContent = lvl.title;
+      document.getElementById("statXP").textContent = state.xp;
+      document.getElementById("xpFill").style.width = `${Math.min(100, lvl.pct)}%`;
+      document.getElementById("statSentences").textContent = state.totalSentences;
+      document.getElementById("statPhases").textContent = `${state.discoveredPhases.length} / ${PHASES.length}`;
+      document.getElementById("statVerbs").textContent = `${state.verbsUsed.length} / ${VERBS.length}`;
+
+      document.getElementById("achHeaderCount").textContent = `${state.unlockedAchievements.length}/${ACHIEVEMENTS.length}`;
+      document.getElementById("miniAchCount").textContent = `${state.unlockedAchievements.length}/${ACHIEVEMENTS.length}`;
+      document.getElementById("miniPhaseCount").textContent = `${state.discoveredPhases.length}/${PHASES.length}`;
+
+      // Render Logros
+      const achGrid = document.getElementById("achievementsGrid");
+      achGrid.innerHTML = ACHIEVEMENTS.map(a => {
+        const ok = state.unlockedAchievements.includes(a.id);
+        return `
+          <div class="ach-item ${ok ? "unlocked" : ""}">
+            <div class="ach-icon">${ok ? a.icon : "🔒"}</div>
+            <div class="ach-info">
+              <h4>${a.title}</h4>
+              <p>${a.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Fases
+      const phasesGrid = document.getElementById("phasesGrid");
+      phasesGrid.innerHTML = PHASES.map(p => {
+        const disc = state.discoveredPhases.includes(p.id);
+        return `
+          <div class="phase-chip ${disc ? "discovered" : ""}">
+            <span>${p.label}</span>
+            <span>${disc ? "★" : "○"}</span>
+          </div>
+        `;
+      }).join("");
+
+      // Render Historial
+      const historyList = document.getElementById("historyList");
+      if (state.history.length === 0) {
+        historyList.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">Aún no has generado frases. ¡Haz clic en cualquier verbo abajo para comenzar!</p>`;
+      } else {
+        historyList.innerHTML = state.history.map(item => `
+          <div class="history-item">
+            <div>
+              <div class="en">${item.en}</div>
+              <div class="es">${item.es}</div>
+            </div>
+            <button class="toggle-chip" onclick="speakEnglish('${item.en.replace(/'/g, "\\'")}')">🔊 Escuchar</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderVerbsGrid() {
+      const grid = document.getElementById("verbsGrid");
+      const term = current.search.trim().toLowerCase();
+
+      const filtered = VERBS.filter(v => {
+        const matchFilter =
+          current.filter === "all" ||
+          (current.filter === "regular" && v.type === "regular") ||
+          (current.filter === "irregular" && v.type === "irregular") ||
+          (current.filter === "daily" && v.cat === "daily") ||
+          (current.filter === "work" && v.cat === "work");
+
+        const matchSearch = !term || v.base.includes(term) || v.es.toLowerCase().includes(term);
+        return matchFilter && matchSearch;
+      });
+
+      grid.innerHTML = filtered.map(v => `
+        <button class="verb-card ${current.verb.base === v.base ? "selected" : ""}" data-verb="${v.base}">
+          <span class="verb-en">
+            <span>${v.base}</span>
+            ${v.type === "irregular" ? '<span class="verb-tag">IRREG</span>' : ""}
+          </span>
+          <span class="verb-es">${v.es}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".verb-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = VERBS.find(item => item.base === btn.dataset.verb);
+          if (found) {
+            current.verb = found;
+            current.compIndex = Math.floor(Math.random() * found.comps.length);
+            playTone(620, 0.07);
+            renderVerbsGrid();
+            generateAndRecord(true);
+            speakEnglish(document.getElementById("sentenceEn").textContent);
+            document.getElementById("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+    }
+
+    /* ==========================================================================
+       7. CONTROLES DE NAVEGACIÓN, DESPLEGABLES Y EVENTOS
+       ========================================================================== */
+    function toggleAccordion(bodyId, headerBtn) {
+      playTone(440, 0.05);
+      const body = document.getElementById(bodyId);
+      const isOpen = body.classList.contains("open");
+      body.classList.toggle("open", !isOpen);
+      headerBtn.lastElementChild.textContent = !isOpen ? "▲" : "▼";
+    }
+
+    function openSection(cardId) {
+      document.getElementById("miniDrawer").classList.remove("open");
+      const card = document.getElementById(cardId);
+      const body = card.querySelector(".acc-body");
+      const headerBtn = card.querySelector(".acc-header");
+      body.classList.add("open");
+      headerBtn.lastElementChild.textContent = "▲";
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      playTone(500, 0.06);
+    }
+
+    function applyThemeAndPrefs() {
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("themeStatus").textContent = state.dark ? "Nocturno" : "Claro";
+      document.getElementById("soundStatus").textContent = state.sound ? "ON" : "OFF";
+      document.getElementById("voiceRateStatus").textContent = state.slowVoice ? "Lenta" : "Normal";
+    }
+
+    // Mini-Menú Esquina Superior
+    document.getElementById("miniMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      playTone(540, 0.05);
+      document.getElementById("miniDrawer").classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      const widget = document.querySelector(".corner-widget");
+      if (!widget.contains(e.target)) {
+        document.getElementById("miniDrawer").classList.remove("open");
+      }
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      state.dark = !state.dark;
+      applyThemeAndPrefs();
+      saveState();
+      playTone(480, 0.06);
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.sound = !state.sound;
+      applyThemeAndPrefs();
+      saveState();
+      if (state.sound) playTone(600, 0.08);
+    });
+
+    document.getElementById("voiceRateBtn").addEventListener("click", () => {
+      state.slowVoice = !state.slowVoice;
+      applyThemeAndPrefs();
+      saveState();
+      playTone(520, 0.06);
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (confirm("¿Seguro que deseas reiniciar tus logros, frases guardadas y fases descubiertas?")) {
+        const keepDark = state.dark;
+        const keepSound = state.sound;
+        state = JSON.parse(JSON.stringify(defaultState));
+        state.dark = keepDark;
+        state.sound = keepSound;
+        saveState();
+        renderProgressUI();
+        showToast("↺ Avances reiniciados correctamente.");
+      }
+    });
+
+    // Paso 1: Tipo de Oración
+    document.querySelectorAll("#typeGroup .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#typeGroup .choice-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        current.type = btn.dataset.type;
+        playTone(480, 0.06);
+        generateAndRecord(true);
+      });
+    });
+
+    document.getElementById("negToggle").addEventListener("click", function () {
+      current.negative = !current.negative;
+      this.classList.toggle("active", current.negative);
+      this.textContent = `🚫 Forma Negativa: ${current.negative ? "ON" : "OFF"}`;
+      playTone(460, 0.06);
+      generateAndRecord(true);
+    });
+
+    document.getElementById("contractionToggle").addEventListener("click", function () {
+      current.contraction = !current.contraction;
+      this.classList.toggle("active", current.contraction);
+      this.textContent = `⚡ Contracciones: ${current.contraction ? "ON" : "OFF"}`;
+      playTone(520, 0.06);
+      generateAndRecord(true);
+    });
+
+    // Paso 2: Tiempo Verbal y Aspecto
+    document.querySelectorAll("#tenseGroup .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tenseGroup .choice-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        current.tense = btn.dataset.tense;
+        playTone(500, 0.06);
+        generateAndRecord(true);
+      });
+    });
+
+    document.querySelectorAll("#aspectGroup .toggle-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#aspectGroup .toggle-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        current.aspect = btn.dataset.aspect;
+        playTone(540, 0.06);
+        generateAndRecord(true);
+      });
+    });
+
+    // Paso 3: Sujeto
+    document.querySelectorAll("#subjectGroup .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#subjectGroup .choice-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        current.subject = btn.dataset.sub;
+        playTone(510, 0.06);
+        generateAndRecord(true);
+      });
+    });
+
+    // Paso 4: Buscador y Filtros de Verbos
+    document.getElementById("verbSearch").addEventListener("input", (e) => {
+      current.search = e.target.value;
+      renderVerbsGrid();
+    });
+
+    document.querySelectorAll("#verbFilterGroup .toggle-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#verbFilterGroup .toggle-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        current.filter = btn.dataset.vfilter;
+        playTone(470, 0.05);
+        renderVerbsGrid();
+      });
+    });
+
+    // Botones de Audio y Variación
+    document.getElementById("speakNormalBtn").addEventListener("click", () => {
+      speakEnglish(document.getElementById("sentenceEn").textContent, false);
+    });
+
+    document.getElementById("speakSlowBtn").addEventListener("click", () => {
+      speakEnglish(document.getElementById("sentenceEn").textContent, true);
+    });
+
+    document.getElementById("newVariationBtn").addEventListener("click", () => {
+      current.compIndex = (current.compIndex + 1) % current.verb.comps.length;
+      playTone(580, 0.07);
+      generateAndRecord(true);
+      speakEnglish(document.getElementById("sentenceEn").textContent);
+    });
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      applyThemeAndPrefs();
+      renderVerbsGrid();
+      renderProgressUI();
+      generateAndRecord(false);
+    });
+  </script>
+</body>
+</html>
